@@ -28,7 +28,7 @@ func NewRepoFromPostgres(client *rcpostgres.Client) repository.Category {
 func (r *repoPg) Create(ctx context.Context, category entity.Category) error {
 	_, err := r.NewInsert().Model(&category).Exec(ctx)
 	if err != nil {
-		return fmt.Errorf("create category: %w", err)
+		return err
 	}
 	return nil
 }

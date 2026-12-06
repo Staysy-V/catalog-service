@@ -18,7 +18,7 @@ type (
 	}
 
 	Product interface {
-		Create(ctx context.Context, produxt entity.Product) error
+		Create(ctx context.Context, product entity.Product) error
 		GetByGUIDs(ctx context.Context, guids []uuid.UUID) ([]entity.Product, error)
 		Update(ctx context.Context, product entity.Product) error
 		Delete(ctx context.Context, guid uuid.UUID) error

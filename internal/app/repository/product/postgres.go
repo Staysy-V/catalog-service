@@ -24,7 +24,6 @@ func NewRepoFromPostgres(client *rcpostgres.Client) repository.Product {
 	return &repoPg{_DB: client}
 }
 
-// реализовать методы
 func (r *repoPg) Create(ctx context.Context, product entity.Product) error {
 	_, err := r.NewInsert().Model(&product).Exec(ctx)
 	return err
