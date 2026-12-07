@@ -103,7 +103,7 @@ func (c *Client) Migrate(ctx context.Context) (oldVer, newVer int64, err error) 
 	if group.IsZero() {
 		newVer = oldVer
 	} else {
-		newVer = group.ID
+		newVer = int64(len(applied) + len(group.Migrations))
 	}
 
 	return oldVer, newVer, nil

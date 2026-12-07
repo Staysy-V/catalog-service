@@ -1,0 +1,66 @@
+package pproduct
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/gofrs/uuid"
+	"github.com/uptrace/bun"
+
+	"github.com/Staysy-V/catalog-service/internal/app/entity"
+	"github.com/Staysy-V/catalog-service/internal/app/repository"
+	rcpostgres "github.com/Staysy-V/catalog-service/internal/app/repository/conn/postgres"
+)
+
+type (
+	repoPg struct {
+		*_DB
+	}
+
+	_DB = rcpostgres.Client
+)
+
+func NewRepoFromPostgres(client *rcpostgres.Client) repository.Product {
+	return &repoPg{_DB: client}
+}
+
+func (r *repoPg) Create(ctx context.Context, product entity.Product) error {
+	_, err := r.NewInsert().Model(&product).Exec(ctx)
+	return err
+}
+
+func (r *repoPg) GetByGUIDs(ctx context.Context, guids []uuid.UUID) ([]entity.Product, error) {
+	var products []entity.Product
+	err := r.NewSelect().Model(&products).Where("guid IN (?)", bun.List(guids)).Scan(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("get products by guids: %w", err)
+	}
+	return products, nil
+}
+
+func (r *repoPg) Update(ctx context.Context, product entity.Product) error {
+	res, err := r.NewUpdate().Model(&product).WherePK().ExcludeColumn("id", "created_at").Exec(ctx)
+	return rcpostgres.UpdateErr(res, err)
+}
+
+func (r *repoPg) Delete(ctx context.Context, guid uuid.UUID) error {
+	_, err := r.NewDelete().Model((*entity.Product)(nil)).Where("guid = ?", guid).Exec(ctx)
+	return rcpostgres.DeleteErr(err)
+}
+
+func (r *repoPg) List(ctx context.Context, name *string, categoryGUID *uuid.UUID) ([]entity.Product, error) {
+	var products []entity.Product
+	query := r.NewSelect().Model(&products)
+
+	if name != nil {
+		query = query.Where("name = ?", *name)
+	}
+	if categoryGUID != nil {
+		query = query.Where("category_guid = ?", *categoryGUID)
+	}
+
+	if err := query.Scan(ctx); err != nil {
+		return nil, fmt.Errorf("list products: %w", err)
+	}
+	return products, nil
+}
