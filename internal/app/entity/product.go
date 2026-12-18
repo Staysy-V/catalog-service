@@ -31,7 +31,7 @@ func (r RequestProductCreate) Validate() error {
 	if r.Name == "" {
 		return ErrIncorrectParameters
 	}
-	if r.Price < 0 {
+	if r.Price > 0 {
 		return ErrIncorrectParameters
 	}
 	if r.CategoryGUID.IsNil() {
@@ -68,8 +68,11 @@ type ResponseProductCreate struct {
 }
 
 type ResponseProductUpdate struct {
-	CategoryGUID uuid.UUID `json:"category_guid"`
+	GUID         uuid.UUID `json:"guid"`
 	Name         string    `json:"name"`
+	Description  *string   `json:"description"`
+	Price        int64     `json:"price"`
+	CategoryGUID uuid.UUID `json:"category_guid"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }
@@ -79,8 +82,11 @@ type ResponseProductList struct {
 }
 
 type ResponseProductListItem struct {
-	CategoryGUID uuid.UUID `json:"category_guid"`
+	GUID         uuid.UUID `json:"guid"`
 	Name         string    `json:"name"`
+	Description  *string   `json:"description"`
+	Price        int64     `json:"price"`
+	CategoryGUID uuid.UUID `json:"category_guid"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }

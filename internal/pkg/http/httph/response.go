@@ -7,6 +7,7 @@ import (
 )
 
 type httpCoder interface {
+	error
 	HTTPStatus() int
 }
 
@@ -29,7 +30,7 @@ func sendError(w http.ResponseWriter, status int, err error) {
 func HandleError(w http.ResponseWriter, err error) {
 	var hc httpCoder
 	if errors.As(err, &hc) {
-		sendError(w, hc.HTTPStatus(), err)
+		sendError(w, hc.HTTPStatus(), hc)
 		return
 	}
 	sendError(w, http.StatusInternalServerError, err)
