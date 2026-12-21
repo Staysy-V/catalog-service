@@ -31,7 +31,7 @@ func (r RequestProductCreate) Validate() error {
 	if r.Name == "" {
 		return ErrIncorrectParameters
 	}
-	if r.Price > 0 {
+	if r.Price <= 0 {
 		return ErrIncorrectParameters
 	}
 	if r.CategoryGUID.IsNil() {

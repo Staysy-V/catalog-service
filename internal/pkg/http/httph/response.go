@@ -17,7 +17,7 @@ func SendJSON(w http.ResponseWriter, status int, data interface{}) {
 	_ = json.NewEncoder(w).Encode(data)
 }
 
-func SendEmpty(w http.ResponseWriter, status int, err error) {
+func SendEmpty(w http.ResponseWriter, status int) {
 	w.WriteHeader(status)
 }
 

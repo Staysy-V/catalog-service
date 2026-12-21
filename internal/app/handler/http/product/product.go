@@ -101,7 +101,7 @@ func (h *handler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httph.SendEmpty(w, http.StatusOK, err)
+	httph.SendEmpty(w, http.StatusOK)
 }
 
 func (h *handler) List(w http.ResponseWriter, r *http.Request) {
