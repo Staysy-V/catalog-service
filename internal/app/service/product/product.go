@@ -25,7 +25,7 @@ func NewService(repoCategory repository.Category, repoProduct repository.Product
 }
 
 func (s *srv) Create(ctx context.Context, req entity.RequestProductCreate) (entity.Product, error) {
-	sameName, err := s.repoProduct.List(ctx, &req.Name, nil)
+	sameName, err := s.repoProduct.List(ctx, &req.Name, nil, nil, nil)
 	if err != nil {
 		return entity.Product{}, err
 	}
@@ -45,7 +45,7 @@ func (s *srv) Create(ctx context.Context, req entity.RequestProductCreate) (enti
 	prod := entity.Product{
 		GUID:         uuid.Must(uuid.NewV4()),
 		Name:         req.Name,
-		Description:  req.Description, // *string → *string
+		Description:  req.Description,
 		Price:        req.Price,
 		CategoryGUID: req.CategoryGUID,
 		CreatedAt:    now,
@@ -73,9 +73,9 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestProd
 	prod := crnProd[0]
 
 	if req.Name != "" {
-		sameName, err := s.repoProduct.List(ctx, &req.Name, nil)
+		sameName, err := s.repoProduct.List(ctx, &req.Name, nil, nil, nil)
 		if err != nil {
-			return entity.Product{}, fmt.Errorf("list products by name: %w", err)
+			return entity.Product{}, err
 		}
 		for _, p := range sameName {
 			if p.GUID != guid {
@@ -88,7 +88,7 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestProd
 	if req.CategoryGUID != uuid.Nil {
 		cats, err := s.repoCategory.GetByGUIDs(ctx, []uuid.UUID{req.CategoryGUID})
 		if err != nil {
-			return entity.Product{}, fmt.Errorf("get category: %w", err)
+			return entity.Product{}, err
 		}
 		if len(cats) == 0 {
 			return entity.Product{}, entity.ErrNotFound
@@ -107,7 +107,7 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestProd
 	prod.UpdatedAt = time.Now()
 
 	if err := s.repoProduct.Update(ctx, prod); err != nil {
-		return entity.Product{}, fmt.Errorf("update product: %w", err)
+		return entity.Product{}, err
 	}
 	return prod, nil
 }
@@ -127,5 +127,5 @@ func (s *srv) Delete(ctx context.Context, guid uuid.UUID) error {
 }
 
 func (s *srv) List(ctx context.Context, req entity.RequestProductList) ([]entity.Product, error) {
-	return s.repoProduct.List(ctx, nil, req.CategoryGUID)
+	return s.repoProduct.List(ctx, nil, req.CategoryGUID, req.MinPrice, req.MaxPrice)
 }

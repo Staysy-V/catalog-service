@@ -61,6 +61,8 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestCate
 		return entity.Category{}, entity.ErrNotFound
 	}
 
+	category := crnCategory[0]
+
 	if req.Name != "" {
 		sameName, err := s.repoCategory.List(ctx, &req.Name)
 		if err != nil {
@@ -71,19 +73,14 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestCate
 				return entity.Category{}, entity.ErrAlreadyExists
 			}
 		}
+		category.Name = req.Name
 	}
+	category.UpdatedAt = time.Now()
 
-	cat := crnCategory[0]
-	if req.Name != "" {
-		cat.Name = req.Name
-	}
-
-	cat.UpdatedAt = time.Now()
-
-	if err := s.repoCategory.Update(ctx, cat); err != nil {
+	if err := s.repoCategory.Update(ctx, category); err != nil {
 		return entity.Category{}, err
 	}
-	return cat, nil
+	return category, nil
 }
 
 func (s *srv) Delete(ctx context.Context, guid uuid.UUID) error {
@@ -95,7 +92,7 @@ func (s *srv) Delete(ctx context.Context, guid uuid.UUID) error {
 		return entity.ErrNotFound
 	}
 
-	products, err := s.repoProduct.List(ctx, nil, &guid)
+	products, err := s.repoProduct.List(ctx, nil, &guid, nil, nil)
 	if err != nil {
 		return fmt.Errorf("list products by category: %w", err)
 	}
