@@ -10,6 +10,8 @@ var formDecoder = form.NewDecoder()
 
 type queryBinding struct{}
 
+var _ Binding = queryBinding{}
+
 func (queryBinding) Name() string {
 	return "URL-QUERY"
 }

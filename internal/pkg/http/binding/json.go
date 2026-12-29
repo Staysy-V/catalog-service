@@ -8,6 +8,8 @@ import (
 
 type jsonBinding struct{}
 
+var _ Binding = jsonBinding{}
+
 func (jsonBinding) Name() string {
 	return "JSON"
 }
